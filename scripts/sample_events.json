@@ -1,0 +1,69 @@
+{
+  "_comment": "Sample failure events for the IMS. Use with simulate_failure.py or POST directly to /api/v1/signals/bulk",
+  "scenarios": [
+    {
+      "name": "RDBMS Primary Outage",
+      "description": "Simulates a complete PostgreSQL primary node failure. Triggers P0 alert.",
+      "payload": {
+        "signals": [
+          {
+            "component_id": "RDBMS_PRIMARY_01",
+            "component_type": "RDBMS",
+            "error_code": "CONNECTION_REFUSED",
+            "message": "PostgreSQL primary node not accepting connections on port 5432",
+            "severity": "CRITICAL",
+            "metadata": { "host": "db-primary-01.internal", "port": 5432, "db": "prod" }
+          }
+        ]
+      }
+    },
+    {
+      "name": "MCP Host Unreachable",
+      "description": "MCP host east-01 not responding to health checks.",
+      "payload": {
+        "signals": [
+          {
+            "component_id": "MCP_HOST_EAST_01",
+            "component_type": "MCP",
+            "error_code": "HOST_UNREACHABLE",
+            "message": "MCP host east-01 not responding to health checks for 30 seconds",
+            "severity": "ERROR",
+            "metadata": { "region": "us-east-1", "last_seen": "2026-05-01T10:00:00Z" }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Redis Cache Miss Spike",
+      "description": "Cache hit rate dropped significantly — triggers P2 alert.",
+      "payload": {
+        "signals": [
+          {
+            "component_id": "CACHE_CLUSTER_01",
+            "component_type": "CACHE",
+            "error_code": "CACHE_MISS_SPIKE",
+            "message": "Redis cache hit rate at 18%, normal is >85%",
+            "severity": "WARNING",
+            "metadata": { "hit_rate": 0.18, "memory_used_mb": 4096 }
+          }
+        ]
+      }
+    },
+    {
+      "name": "API Gateway Latency Spike",
+      "description": "API P99 latency exceeded threshold — triggers P1 alert.",
+      "payload": {
+        "signals": [
+          {
+            "component_id": "API_GATEWAY_PROD",
+            "component_type": "API",
+            "error_code": "LATENCY_SPIKE",
+            "message": "P99 latency at 5.4 seconds, SLO breach imminent",
+            "severity": "ERROR",
+            "metadata": { "p50_ms": 120, "p99_ms": 5400, "rps": 8000 }
+          }
+        ]
+      }
+    }
+  ]
+}
