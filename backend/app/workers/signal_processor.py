@@ -142,21 +142,17 @@ class SignalProcessor:
         self._window_count += len(batch)
 
     async def _get_or_create_work_item(self, component_id: str, signals: list[dict]) -> str:
-        """Debounce: return existing WI or create a new one after threshold."""
-        count = await increment_debounce(component_id, settings.debounce_window_seconds)
-        existing_id = await get_work_item_for_component(component_id)
 
+        """Create work item immediately for any new component."""
+        existing_id = await get_work_item_for_component(component_id)
         if existing_id:
             return existing_id
+    
+        wi_id = await self._create_work_item(component_id, signals, len(signals))
+        await set_work_item_for_component(component_id, wi_id)
+        return wi_id
 
-        if count >= settings.debounce_threshold:
-            wi_id = await self._create_work_item(component_id, signals, count)
-            await set_work_item_for_component(component_id, wi_id)
-            return wi_id
-
-        # Below threshold — use a temporary placeholder ID
-        # (signals still stored, just not linked to a WI yet)
-        return f"pending:{component_id}"
+        
 
     async def _create_work_item(self, component_id: str, signals: list[dict], signal_count: int) -> str:
         """Create a new Work Item in PostgreSQL."""

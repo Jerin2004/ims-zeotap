@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     # Ingestion
     max_queue_size: int = 100_000          # In-memory buffer cap
     debounce_window_seconds: int = 10      # Debounce window per component
-    debounce_threshold: int = 100          # Signals before creating work item
+    debounce_threshold: int = 10         # Signals before creating work item
     rate_limit_per_second: int = 15_000   # Max signals/sec from single client
 
     # Worker
